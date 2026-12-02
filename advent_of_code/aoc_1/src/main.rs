@@ -65,6 +65,23 @@ fn bottom_three_sort(ids: &mut [u64]) -> Vec<(u64, usize)> {
     counts.into_iter().take(3).collect()
 }
 
+fn three_sort(ids: &mut [u64]) -> (Vec<(u64, usize)>, Vec<(u64, usize)>) {
+    ids.sort_unstable();
+    let counts: Vec<(u64, usize)>  = ids
+        .chunk_by(|a, b| a == b)
+        .map(|chunk| (chunk[0], chunk.len()))
+        .collect();
+
+    let mut by_most_common = counts.clone();
+    by_most_common.sort_by(|a, b| b.1.cmp(&a.1));
+    let top_three = by_most_common.into_iter().take(3).collect();
+
+    let mut by_least_common = counts;
+    by_least_common.sort_by(|a, b| a.1.cmp(&b.1));
+    let bottom_three = by_least_common.into_iter().take(3).collect();
+    (top_three, bottom_three)
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>>{
 
     // change from list.txt to mylist.txt for final answer :D
