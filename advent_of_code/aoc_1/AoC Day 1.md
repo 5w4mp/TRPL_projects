@@ -91,7 +91,7 @@ fn top_three_sort(ids: &mut [u64]) -> Vec<(u64, usize)> {
 fn top_three_sorted_idiomatic(ids: &mut [u64]) -> Vec<(u64, usize)> {
 	ids.sort_unstable();
 	
-	let mut counts: Vec<u64, usize)> = ids
+	let mut counts: Vec<(u64, usize)> = ids
 		.chunk_by(|a, b| a == b)
 		.map(|chunk| (chunk[0], chunk.len())
 		.collect();
