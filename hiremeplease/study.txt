@@ -1,0 +1,213 @@
+DATA STRUCTURES & ALGORITHMS INTERVIEW STUDY PLAN
+=================================================
+
+Goal
+----
+Learn what each structure is, when to use it, its common time/space costs, and how
+its Rust implementation works. Then practice explaining and solving problems
+without relying on memorized code. The examples in each folder are study aids;
+try to reimplement them yourself before reading the solution again.
+
+A practical routine (about 60-90 minutes per study session)
+----------------------------------------------------------
+1. Spend 10 minutes recalling the topic from memory: draw it, explain it, or write
+   down its operations and Big-O costs.
+2. Spend 20 minutes reading/running the examples in the matching folder.
+3. Spend 25-45 minutes solving one or two problems without looking at solutions.
+4. Spend 10 minutes testing edge cases and explaining the solution out loud.
+5. Keep a short mistake log. Revisit missed problems the next day, a few days later,
+   and a week later.
+
+For every interview problem, practice this order:
+- Restate the problem and clarify input constraints and edge cases.
+- Try a small example by hand; explain a straightforward solution first.
+- Choose a data structure based on the operations needed.
+- State the approach and expected time/space complexity before coding.
+- Write clear code, test normal and edge cases, and discuss trade-offs.
+
+Suggested 6-week order
+======================
+
+WEEK 1 — ARRAYS AND VECTORS
+---------------------------
+Study: arrays/src/main.rs
+Learn:
+- Fixed-size arrays [T; N], growable Vec<T>, slices &[T], and mutable slices &mut [T].
+- Indexing versus get(), iteration, ownership/borrowing, and in-place mutation.
+- Why arrays/vectors give O(1) indexed reads, while inserting/removing near the
+  beginning can take O(n) because later elements shift.
+- Two pointers, reverse/rotate, prefix sums, and sorted-array assumptions.
+- Binary search: maintain a correct search range and avoid off-by-one errors.
+- Kadane's algorithm for the maximum contiguous subarray; understand why it works
+  even when all numbers are negative.
+- Typical costs: index O(1), scan O(n), sort O(n log n), append to Vec amortized O(1).
+Practice from the folder, then solve:
+- Two Sum (try the brute-force and hash-map approaches and compare them).
+- Best Time to Buy and Sell Stock.
+- Maximum Subarray.
+- Move Zeroes or Remove Duplicates from Sorted Array.
+- Search in a Sorted Array / Binary Search.
+Check: empty input, one element, duplicates, negative values, already sorted data,
+and rotations larger than the vector length.
+
+WEEK 2 — LINKED LISTS
+---------------------
+Study: lists/src/linked_list.rs first; then compare first.rs, second.rs, and third.rs.
+Learn:
+- A node stores a value and a link to another node. A singly linked list moves in
+  one direction; unlike a Vec, it does not support fast indexing.
+- Head, tail, next pointer, empty list, and how push/pop change the links.
+- Typical costs: access/search O(n), insert/remove at the head O(1), append O(n)
+  without a tail pointer. Compare these with Vec before choosing a list.
+- In this Rust implementation, Option means a link may be empty and Box owns a
+  node on the heap. Follow how ownership moves when links are changed.
+- Borrowed iteration versus consuming iteration; shared (&T) and mutable (&mut T)
+  references; why the borrow checker prevents invalid references.
+- Reverse a singly linked list by keeping track of previous, current, and next.
+- Why Drop is implemented iteratively to avoid recursively dropping a very long chain.
+- The third example uses Rc for shared ownership and persistent list tails; learn
+  why Rc is different from Box and why shared nodes cannot be mutated freely.
+Practice:
+- Reverse a Linked List.
+- Find the Middle of a Linked List (slow/fast pointers).
+- Detect a Cycle (Floyd's tortoise-and-hare pointers; understand the idea first).
+- Merge Two Sorted Lists.
+- Remove the Nth Node From the End (two pointers with a fixed gap).
+Check: empty list, one node, removing the head, and whether the operation consumes
+or merely borrows the list.
+
+WEEK 3 — HASH MAPS / HASH SETS
+-----------------------------
+Study: hash_maps/src/main.rs and the HashMap use in arrays/src/main.rs.
+Learn:
+- A map stores key -> value; a set stores unique values. In Rust, HashMap::get
+  returns Option<&V>, insert replaces an existing value, and entry/or_insert is
+  useful for counting.
+- Hashing gives typically O(1) lookup/insert, but worst-case behavior can be slower.
+- Counting frequencies, remembering values already seen, and grouping items by a key.
+- Keys need equality and hashing; common Rust key types such as integers and String
+  already support the needed traits.
+- HashMap iteration order is not guaranteed. Do not write tests that assume an order.
+Practice:
+- Two Sum.
+- First Unique Character / First Non-Repeating Character.
+- Valid Anagram.
+- Group Anagrams.
+- Longest Consecutive Sequence (use a HashSet and begin runs at their smallest value).
+- Subarray Sum Equals K (prefix sum + frequency map; learn after prefix sums).
+Check: repeated keys, duplicate values, no answer, empty input, and integer overflow
+when computing complements or running totals.
+
+WEEK 4 — STACKS AND QUEUES
+--------------------------
+Study: stacks_and_queues/src/main.rs. Rust Vec works well as a stack; use
+std::collections::VecDeque for a queue.
+Learn:
+- Stack = LIFO (last in, first out); push/pop at the end of Vec are amortized O(1).
+- Queue = FIFO (first in, first out); VecDeque push_back/pop_front are O(1) amortized.
+- Why a stack matches nested/recent-first work and a queue matches level-by-level work.
+- Matching delimiters, undo/history, parsing, and breadth-first search.
+- Monotonic stack: keep candidate indexes/values in sorted order to solve “next
+  greater/smaller” questions in O(n), since each item is pushed/popped once.
+- MinStack: store enough extra information to answer minimum in O(1).
+Practice:
+- Valid Parentheses.
+- Implement Queue Using Stacks (and/or Stack Using Queues).
+- Min Stack.
+- Daily Temperatures / Next Greater Element.
+- Evaluate Reverse Polish Notation.
+- Sliding Window Maximum (deque; do this after monotonic stacks feel comfortable).
+Check: empty structure, unmatched opening/closing delimiters, duplicates, and whether
+non-bracket characters should be ignored or rejected by the problem statement.
+
+WEEK 5 — HEAPS / PRIORITY QUEUES
+-------------------------------
+Study: heaps/src/main.rs and Rust's std::collections::BinaryHeap documentation.
+Learn:
+- A heap is a complete binary tree usually stored compactly in an array; it is not
+  fully sorted. It only guarantees that the highest-priority item is easy to access.
+- Rust BinaryHeap is a max-heap. std::cmp::Reverse makes a min-heap.
+- Typical costs: peek O(1), push/pop O(log n), building a heap from n items O(n).
+- Keep a heap of size k for top-k problems; use the opposite heap order from the
+  value you want to discard.
+- Distinguish “k-th largest counting duplicates” from “k-th distinct largest.”
+Practice:
+- Kth Largest Element in an Array.
+- Top K Frequent Elements (combine a HashMap and heap).
+- Merge K Sorted Lists / arrays (heap stores the next candidate from each list).
+- Find Median from Data Stream (two heaps; stretch goal).
+Check: k == 0, k larger than input length, duplicates, and ties. Be able to explain
+why the heap contains exactly the candidates needed.
+
+WEEK 6 — TREES AND GRAPHS
+-------------------------
+Trees — study trees/src/main.rs
+Learn:
+- Root, parent, child, leaf, depth, height, and subtree.
+- Binary tree versus binary search tree (BST). In a BST, all descendants—not just
+  immediate children—must obey the lower/upper value bounds.
+- Inorder (left, node, right), preorder (node, left, right), postorder (left, right,
+  node), and level-order traversals. Know which use recursion/stack versus queue.
+- Search/insert in a balanced BST is O(log n), but an unbalanced BST can degrade to
+  O(n). A plain BST does not automatically balance itself.
+- Rust tree nodes often use Option<Box<Node>> for optional, uniquely owned children.
+Practice:
+- Maximum Depth of Binary Tree.
+- Same Tree / Invert Binary Tree.
+- Validate Binary Search Tree.
+- Binary Tree Level Order Traversal.
+- Lowest Common Ancestor (first learn the BST version, then the general binary tree version).
+- Search/insert in a BST; understand that deletion is another common operation.
+Check: empty tree, one node, skewed tree, negative values, and invalid BST values
+that violate an ancestor bound.
+
+Graphs — study graphs/src/main.rs
+Learn:
+- Vertex/node, edge, directed versus undirected, weighted versus unweighted, path,
+  cycle, connected component, and adjacency list.
+- This folder's Graph is undirected and unweighted, with vertices numbered 0..n.
+  Know what would change for directed or weighted graphs.
+- BFS uses a queue and finds the fewest-edge path in an unweighted graph. DFS uses
+  a stack or recursion to explore a region. Both are O(V + E) with adjacency lists.
+- Mark vertices visited when adding them to the worklist so they are not added repeatedly.
+- Connected components require starting a traversal from every still-unvisited vertex.
+- For undirected cycle detection, distinguish the parent edge from a back edge.
+- Weighted shortest paths need a different approach (often Dijkstra's algorithm + heap);
+  ordinary BFS is not enough when edge costs differ.
+Practice:
+- Number of Islands (grid as a graph; BFS or DFS).
+- Clone Graph.
+- Connected Components / Number of Provinces.
+- Shortest Path in an Unweighted Graph.
+- Detect Cycle in an Undirected Graph.
+- Course Schedule / Topological Sort for directed graphs (stretch goal).
+Check: disconnected graph, isolated vertex, empty graph, invalid vertex indexes, and
+start == goal. State whether edges are directed and whether weights matter.
+
+FINAL REVIEW CHECKLIST
+======================
+Before an interview, make sure you can:
+- Explain Big-O time and extra space for your approach, including the trade-off versus
+  a simpler solution.
+- Pick a structure because of the operations required (lookup, ordered access,
+  min/max, FIFO/LIFO, connectivity), not just because it is familiar.
+- Write a few tests by hand: empty input, smallest valid input, duplicates, and a
+  normal example. Check bounds and integer overflow where relevant.
+- Explain Rust ownership in your solution: what is owned, what is borrowed, and why
+  a reference remains valid. Prefer slices for read-only array input and Option for
+  answers that may not exist.
+- Re-solve previously missed problems from a blank file and talk through your code.
+- Keep a one-page reference of patterns and Big-O costs, but practice without it.
+
+QUICK COMPLEXITY REMINDER
+========================
+Vec:       index O(1), scan O(n), append amortized O(1), middle insert/remove O(n)
+Linked list: head insert/remove O(1), search/index O(n), append O(n) without a tail
+HashMap:   lookup/insert typically O(1), iterate O(n)
+Stack:     push/pop O(1) amortized
+Queue:     push_back/pop_front O(1) amortized with VecDeque
+Heap:      peek O(1), push/pop O(log n), build from a collection O(n)
+Tree:      traversal O(n); BST search/insert O(log n) balanced, O(n) worst case
+Graph:     BFS/DFS O(V + E) using an adjacency list
+
+Big-O describes how work grows as input grows; it is not an exact runtime guarantee.
