@@ -1,8 +1,4 @@
 mod practice_here;
-
-use std::*;
-use std::fs::write;
-//! This is an array practice
 fn main() {
     let mut list = vec![1, 2, 3, 4, 5];
 
@@ -40,20 +36,44 @@ fn sum(list: &[i32]) -> i32 {
 fn largest(list: &[i32]) -> Option<i32> {
     list.iter().copied().max()
 }
+// list . iter creates a Iter over the borrowed slice yielding &i32 references from 0 to list.len() -1
+// copied wraps the iterator in a copied adapter, dereferencing the &i32 into plain i32.  Copy trait.
+// .max consumes the entire iterator, comparing elements and tracking the largest i32.
+// Both functions have O(n) time and O(1) auxillary space.  Largest delegates the loop to
+// Rusts iterator adapters, while largest_number executes the traversal explicitly.
+fn largest_number(array: &[i32]) -> Option<i32> {
+    // Pattern match the first element and the rest of the slice.
+    // returns None if array is empty.
+    // split_first() safely separates the first element of a slice from everything after it without
+    // copying any data. checks that the array is non-empty
+    // &first dereferences and copies the i32 at index - into first(i32) while remaining binds to
+    // the subslice &array[1..](&[i32])
+    let (&first, remaining) = array.split_first()?;
+
+    let mut largest = first; // accumulator variable
+    for &element in remaining { // iterates over the subslice remaining
+        if element > largest {
+            largest = element
+        }
+    }
+    Some(largest)
+}
+
 
 // Make a function that will
 // Reverse a slice in place using two indexes that move towards the middle.
-fn reverse_in_place(list: &mut [i32]) {
+fn reverse_in_place(array: &mut [i32]) {
+    if array.is_empty(){
+        return;
+    }
     let mut left = 0;
-    let mut right = list.len(); // This is one past the last valid index.
-
+    let mut right = array.len() - 1;
     while left < right {
-        right -= 1; // Move to the lsat not yet processed element
-        if left >= right {
-            break; // The indexes met, so there is nothing left to swap
-        }
-        list.swap(left, right);
+        let temp = array[right];
+        array[left] = array[right];
+        array[right] = temp;
         left += 1;
+        right -= 1;
     }
 }
 
@@ -61,6 +81,7 @@ fn reverse_in_place(list: &mut [i32]) {
 // for instance, [1, 2, 3, 4, 5] rotated by 2 becomes
 //               [4, 5, 1, 2, 3]
 // You will need three reversals to achieve this without allocating another vec.
+//
 fn rotate_right(list: &mut [i32], steps: usize) {
     let length = list.len();
     if length == 0 {
@@ -68,10 +89,14 @@ fn rotate_right(list: &mut [i32], steps: usize) {
     }
 
     let steps = steps % length;  // Rotating by the length changes nothing.
-    list.reverse();            // Reverse the entire slice using rust's standard library.
-    list[..steps].reverse();      // Reverse the first part
-    list[steps..].reverse();        // Reverse the remaining part
+    reverse_in_place(list);            // Reverse the entire slice using rust's standard library.
+    // list is now [5 4 | 3 2 1]
+    reverse_in_place(&mut list[..steps]);     // Reverse the first part
+    // list is now [4 5 | 3 2 1]
+    reverse_in_place(&mut list[steps..]);        // Reverse the remaining part
+    // list is now [4 5 | 1 2 3]
 }
+// This is O(n) time complexity, and O(1) space complexity.
 
 // Return a vector where each position contains the sum of all values up to that position.
 // [2, 4, 1] becomes [2, 6, 7].  Prefix sums are useful for range-sum problems.
@@ -104,18 +129,20 @@ fn max_subarray_sum(list: &[i32]) -> Option<i32> {
 // Write a function to remove duplicates from a sorted Vec, keeping one copy of each value.
 // This will edit the existing allocation and returns the new length.
 
-fn remove_duplicates_sorted(list: &mut Vec<i32>) -> usize {
-    if list.is_empty() {
+fn remove_duplicates(array: &mut Vec<i32>) -> usize {
+    if array.is_empty() {
         return 0;
     }
+    let mut write = 0;
 
-    let mut write_index = 1; // The first val is always unique within the processed part.
-    for read_index in 1..list.len() {
-        if list[read_index] != list[write_index - 1] {
-            list[write_index] = list[read_index];
-            write_index += 1;
+    for read in 1..array.len() {
+        if array[read] != array[write] {
+            write += 1;
+            array[write] = array[read];
         }
     }
-    list.truncate(write_index); // Discard the leftover duplicate values at the end
-    write_index
+    let new_len = write + 1;
+    array.truncate(new_len);
+    new_len
+
 }
